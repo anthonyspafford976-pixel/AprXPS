@@ -26,6 +26,10 @@ AprXPS 是一个 Windows 小工具，可以给一组 XPS 谱做结合能校准�
 
 Windows 会检查下载程序的信誉，新发布的程序也可能收到提示。先确认 ZIP 来自本项目的 Releases 页，再用 PowerShell 运行 `Get-FileHash .\AprXPS-v1.2.0-win64-portable.zip`，与同页 `.sha256` 文件核对。来源可信、校验一致后，再决定是否运行。组里的公用电脑按管理员设置处理。[微软的 SmartScreen 说明](https://support.microsoft.com/en-us/windows/security/windows-security/app-browser-control-in-the-windows-security-app)
 
+## 反馈与交流
+
+使用中遇到 bug、数据格式不兼容，或者有想加的小功能，欢迎在 GitHub 提 Issue，也可以直接加 QQ 群交流反馈：1138662773（Apr答疑反馈）。
+
 <details>
 <summary>支持格式与拟合说明</summary>
 
