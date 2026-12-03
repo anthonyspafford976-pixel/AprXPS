@@ -1,81 +1,57 @@
-# AprXPS v1.2
+# <img src="assets/brand/aprxps-brand.png" width="52" alt="晶体猫"> AprXPS
 
-通用的 XPS 谱图快速校准、系列对比与直观分峰工具，运行于 Windows。界面使用 PySide6 和 Matplotlib QtAgg，数据处理在本地完成。
+AprXPS 是一个 Windows 小工具，可以给一组 XPS 谱做结合能校准，叠起来比较，也可以拖动峰位给单张谱做分峰。
 
-## 启动与快速体验
+**[直接下载 Windows 便携版](https://github.com/anthonyspafford976-pixel/AprXPS/releases/latest)** · 选文件名以 `win64-portable.zip` 结尾的压缩包。无需安装 Python 或 Excel。
 
-在项目目录运行 `.\.venv\Scripts\python.exe -X utf8 app.py` 启动 v1.2 源码版。重新打包后的便携版入口为 `release\AprXPS\AprXPS.exe`。分发时复制整个 `AprXPS` 文件夹，其中的 `_internal` 包含 Python、Qt、科学计算库和品牌素材。使用便携版无需另装 Python 或 Excel。
+![AprXPS 界面](docs/screenshot.png)
 
-1. 首次启动显示空工作区。点击 **导入样品文件** 或拖入文件开始分析。也可点击 **载入通用合成示例** 浏览 Sample-A、Sample-B、Sample-C 的 Core 1 与 C 1s 谱图。示例由数学峰形生成，在独立的临时系列中运行。
-2. 成功读入文件后，**C 1s 荷电校准** 向导显示本批样品。在图上点击或拖动主峰竖线，再选择 **一键校准全部到 284.8 eV 并进入分析**。平台已校准的数据可选 **数据已校准，直接进入**。缺少 C 1s 时可输入偏移，或保留当前能量轴。顶栏 **C 1s 校准** 可复核当前系列。
-3. **系列对比** 中勾选要显示的曲线，可调整归一化和纵向偏移。单击样品再点 **设为对照样**，表中 ΔBE 随之更新。双击列表项即可重命名。长名称悬停可见全文。
-4. **单谱分峰** 中选样品和谱区。空模板库会在实测最高点放置一个自由单峰。点击 **添加自由峰** 可增加组分，取消勾选可将其排除。两条琥珀色虚线限定拟合窗口，峰顶圆点控制主峰位置与初始峰高。拖动时点线预览该化学态及其伴峰。点击 **自动拟合**，软件使用 Shirley 背底与 GL(30) 进行约束优化。
-5. 拖动后，原拟合曲线、结果表和数值导出均保留上次成功的结果。待拟合提示随样品、谱区切换。图下显示峰位、宽度、完整面积、同元素面积占比和 R2。图表之间的分隔条可调节高度。
+## 三步上手
 
-### 个人模板与本地记忆
+1. **解压整个 ZIP。** 打开解压后的 `AprXPS` 文件夹，里面的 `AprXPS.exe` 和 `_internal` 放在一起。
+2. **双击 `AprXPS.exe`，拿示例练手。** 点「载入通用合成示例」，再点「C 1s 校准」，逐个看过三个样品的参考峰后确认校准。切到「单谱分峰」，左右拖峰顶圆点调峰位，上下拖调初始峰高，点「自动拟合」就能看到上图的参数表。
+3. **拖入自己的谱。** 支持 `.xls`、`.xlsx`、`.csv` 和 `.txt`，可以一次选多个文件。常用的峰位、劈裂能和面积比可以在「元素组与模板」里存成自己的模板。保存一次，下回打开还在。
 
-在 **元素组与模板** 中新建组，点击 **新增化学态**，填写谱区、态名、中心和峰位搜索半宽（eV），以及固定劈裂能、主峰与伴峰的积分面积比和氧化态标志。单峰使用 0 eV 和 1:0。一个谱区可含多行，关联谱区填写同组另一谱区的名称，可将其化学态纳入联合拟合。修改单元格、删除所选行或删除组后，点击保存应用更改；保存时选中的组用于拟合。
+## 常见问题
 
-设置存于 `%LOCALAPPDATA%\AprXPS\settings.json`，可用 `APRXPS_CONFIG_DIR` 指定其他目录。重启恢复元素组、模板、显示偏好与最近文件入口。再次导入同一路径时，可沿用上次校准，在相同能量轴平移量下恢复拟合窗口、勾选项和手柄初值。谱图和拟合结果保留在当前会话，结束前可导出 Excel。
+**把 exe 单独拎到桌面，怎么打不开了？**
 
-## 导入实验数据
+它要用的 Qt 和数值库都在旁边的 `_internal` 里。把整个文件夹放在一起，想从桌面打开，给 exe 建个快捷方式就行。
 
-一个文件对应一个样品。可使用文件对话框或向主窗口拖入多个文件。混合导入时，提示框显示成功及失败数，详细信息包含文件名和失败原因。全部失败时保留原系列和当前选择。重复的文件名自动加序号。
+**为什么一上来就看 C 1s？**
 
-| 格式 | 读取与识别 |
-| --- | --- |
-| Thermo Avantage `.xls` / `.xlsx` | 用 xlrd 读取二进制 XLS，用 openpyxl 读取 XLSX。在各工作表定位结合能表头与单位行。支持 R15 列名、R16 单位、R17 起数据，保留空占位列的位置。按 counts/s 单位识别未命名的原始强度。 |
-| 工作表 | 识别 Te3d Scan、Sb3d Scan、C1s Scan、Bi4f Scan、XPS Survey 等谱区。跳过 Peak Table、Titles 和无谱图的附页。采集参数保存在谱图元数据中，悬停在样品行可查看。 |
-| AV 已分峰 | 保留 Backgnd.、Envelope 和各分峰列。已有包络直接叠加于实测谱，并显示 R2。残差可从数值导出中读取。导入曲线可列出组分名称；缺少平台峰参数的单元格显示“—”。重新拟合后，工作簿另外保留带 AV 前缀的导入曲线。 |
-| 通用 XLSX / CSV / TXT | 支持双列、多列和无表头数据，识别结合能表头、逗号、分号、制表符和空白分隔。文本支持 UTF-8、带 BOM 的 UTF-16 和 GB18030。无表头时第一列为结合能。 |
-| 通用谱区命名 | 可将工作表或文件命名为 `A1_C1s`、`B2_Ag3d` 等以识别元素。共享同一结合能列的多条普通 Y 列按列名区分。含背底或包络的表格以额外强度列作为分峰。无元素信息的单表可在拟合页手动选择模板。 |
+样品荷电会让峰位整体偏移。比较两张谱之前，先复核它们用的能量参照，免得把荷电造成的位移也算进化学位移。若这批样品适合用 C–C/C–H 作参考，可在图上选中对应峰，统一校准到 284.8 eV。平台已经校过的数据，选「数据已校准，直接进入」就好。
 
-曲线按结合能降序排列，横轴高能端在左。各样品保留独立采样网格。缺失的附加曲线值在导出表中留空，强度单位未知时标为 a.u.。
+**第一次打开，SmartScreen 弹了蓝框，怎么办？**
 
-## 校正、比较与拟合口径
+Windows 会检查下载程序的信誉，新发布的程序也可能收到提示。先确认 ZIP 来自本项目的 Releases 页，再用 PowerShell 运行 `Get-FileHash .\AprXPS-v1.2.0-win64-portable.zip`，与同页 `.sha256` 文件核对。来源可信、校验一致后，再决定是否运行。组里的公用电脑按管理员设置处理。[微软的 SmartScreen 说明](https://support.microsoft.com/en-us/windows/security/windows-security/app-browser-control-in-the-windows-security-app)
 
-- **能量平移**遵循 `BE = 原始 BE + shift_ev`。C 1s 自动校正在原始 281–289 eV 内寻找主峰，并用相邻三个测点作局部二次插值。重复执行使用同一原始谱；“平台已校”表示采用文件内的能量轴。改变平移量会清除该样品旧拟合。
-- **主峰 ΔBE** 等于样品主峰 BE 减去同谱区对照样主峰 BE，取各自实测谱的最大强度及其局部插值。该指标描述整条谱的主峰位置。对照缺少此谱区时，摘要注明缺谱，ΔBE 显示“—”。归一化与堆叠偏移仅作用于绘图数据。
-- **窗口与背底**在校正后的 BE 上指定。界面固定采用 Shirley 背底。Shirley 从低 BE 向高 BE 对正净信号作梯形积分，迭代更新并固定两个端点；无有效积分信号时使用端点连线。端点应选在峰外，尤其要留出伴峰外侧的尾部。
-- **图上初值**取峰顶强度减去该位置的 Shirley 背底，再按单位面积的峰形换算为初始完整面积。峰位限于模板搜索范围。拖动改变优化起点，拟合所得峰位和面积由数据决定。
-- **线型与约束**使用单位积分面积的 Gaussian / Lorentzian 加权和，默认洛伦兹占 30%。SciPy least_squares 同时求解各化学态的主峰位、联动 FWHM 和完整面积。双峰同宽，劈裂能和积分面积比分别固定。状态列表的提示显示各模板主峰搜索范围。
-- **面积口径**为“表面谱区拟合面积占比 (%)”。每个双峰化学态的面积包含主峰和伴峰的完整解析积分。分母取同一元素、已勾选化学态的完整面积之和。Sb 和 O 分别归一化。元素间原子浓度定量另需灵敏度因子。
-- **自定义 Sb 3d / O 1s 联合模板**在 Sb 双峰关联 O 1s 时先拟合高 BE 侧的 Sb 3d3/2 伴峰以初始化 Sb 参数，再加入 O 1s 单峰拟合整个窗口。编辑窗未覆盖 537–540 eV 时暂停重新拟合，并保留上次成功拟合的比例。
-- **体检**标出小于 0.5 eV 或大于 3.5 eV 的 FWHM、触及边界的参数和偏离模板的劈裂能或面积比。
+<details>
+<summary>支持格式与拟合说明</summary>
 
-## 论文出图与数值导出
+- **导入。** 一个文件对应一个样品。Thermo Avantage 的 XLS / XLSX 按工作表读取谱区，并保留已有的背底、包络和分峰曲线。通用表格或文本可放两列或多列数据。没有表头时，第一列放结合能（eV），后面放强度。文件或工作表取名如 `A1_C1s`，方便自动识别谱区。
+- **系列对比。** 选一个样品作对照，表中的 ΔBE 是各样品实测主峰相对对照的位移。归一化和纵向错开只改变画法，各样品保留原始能量网格。
+- **分峰。** 拖两条竖虚线选窗口，再拖峰顶圆点给初值。拟合使用 Shirley 背底和 GL(30) 峰形。双峰同宽，劈裂能和积分面积比按模板固定。表中占比以同元素各选中化学态的完整拟合面积之和为分母。比较不同元素的原子含量还需灵敏度因子。
+- **导出。** 「导出」可存 PNG、SVG 和整个系列的 Excel 工作簿，也可把当前视图的 TSV 复制到 Origin。改过拟合窗口或峰顶后，再点一次「自动拟合」，导出的数值才会更新。
 
-- **PNG / SVG** 导出当前画布及缩放范围。PNG 可选 300 或 600 DPI，SVG 保留矢量线条和文本。导图时自动隐藏编辑边界、峰顶圆点和初值预览。
-- **Origin TSV** 在系列视图导出已勾选样品，各自保留 BE、Raw、Background、Envelope、可用分峰以及经过归一化和偏移的 Display 列。单谱模式导出当前样品，有拟合结果时仅导出拟合窗口。AprXPS 分峰列是扣背底后的净强度，图中填充在背底之上。AV 分峰列保留平台原值。残差定义为 Raw 减 Envelope。
-- **汇总 Excel** 包含当前系列全部样品。`Shift_And_Ratio` 记录校正量、ΔBE、氧化态占比、窗口和体检提示。`Fit_Parameters` 列出两个峰位、联动宽度、主/伴峰及总面积、GL 和约束。各曲线工作表保留完整原始谱区，拟合窗口外的拟合值留空。工作簿会清除作者、公司和最后修改者身份字段。
+</details>
 
-## 源码、测试与打包
+<details>
+<summary>开发者从源码运行</summary>
 
-在项目根目录的 PowerShell 中运行：
+在项目根目录打开 PowerShell，运行以下命令。
 
 ```powershell
 py -3 -m venv .venv
-& .\.venv\Scripts\python.exe -m pip install -r requirements.txt pytest
+& .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 & .\.venv\Scripts\python.exe -X utf8 app.py
-$env:QT_QPA_PLATFORM = "offscreen"
-& .\.venv\Scripts\python.exe -X utf8 -m pytest -q
-& .\.venv\Scripts\python.exe -X utf8 tests\preview_ui.py
-.\build_windows.bat
 ```
 
-构建脚本默认使用仓库内的 `.venv`，首次构建通过 `py` 创建环境并安装依赖。可设置 `PYTHON_EXE` 指向已装好运行依赖、pytest 和 PyInstaller 的解释器。PyInstaller 按 `AprXPS.spec` 整合图标与 assets，输出到 `release\AprXPS`。
+</details>
 
-| 文件 | 内容 |
-| --- | --- |
-| `app.py`、`ui_theme.py`、`ui_panels.py`、`ui_chart.py`、`ui_library.py` | 桌面入口、暖色主题、样品列表、图上交互与结果表、QtAgg 图表 |
-| `assets/` | 样式表、品牌图标及 AprDC 控件图标 |
-| `xps_core/models.py`、`io_xps.py`、`demo.py` | 样品和谱图、原生导入、确定性合成示例 |
-| `xps_core/presets.py`、`fitting.py`、`export_xps.py` | 谱区识别、校正与拟合、TSV 和 Excel 导出 |
-| `xps_core/user_store.py` | 模板库校验、配置读取和原子保存 |
-| `tests/test_user_workflows.py`、`tests/test_io.py`、`test_fitting.py`、`test_export.py`、`test_gui.py` | 格式解析、数值回归、导出回读、离屏工作流 |
-| `tests/generate_synthetic_biff8.py` | 从零生成 OLE2/BIFF8 工作簿，含 5 个谱页和 3 个非谱图页，覆盖两行表头、空列、内嵌 NUL 和 AV 曲线 |
-| `requirements.txt`、`AprXPS.spec`、`build_windows.bat` | 运行依赖和 Windows 便携版构建入口 |
+<details>
+<summary>许可证与第三方组件</summary>
 
-界面字号、颜色、操作行为与 1440 × 880 窗口截图验收见 [UI 规范](docs/UI_SPEC.md)。
+AprXPS 自有代码采用 [MIT 许可证](LICENSE)。便携版中 Python、Qt 和数值库等组件的许可及 Qt 库替换方式见 [第三方软件声明](THIRD_PARTY_NOTICE.md)。
 
-项目使用 MIT 许可。便携版第三方组件的许可和 Qt 替换说明见 [THIRD_PARTY_NOTICE.md](THIRD_PARTY_NOTICE.md)。
+</details>
